@@ -6,23 +6,23 @@
   <title>git-cred — Cryptographic Proof of Engineering Skill</title>
   <style>
     :root {
-      --bg: #070b14;
-      --surface: #0f1626;
-      --surface-2: #151e32;
-      --border: #23304a;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --red: #ef4444;
-      --purple: #a855f7;
+      --bg: #f6f1e7;
+      --surface: #ffffff;
+      --surface-2: #faf7f2;
+      --border: #e5ddd0;
+      --text: #231914;
+      --muted: #6f6258;
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --green: #15803d;
+      --amber: #b45309;
+      --red: #b91c1c;
+      --purple: #6d28d9;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at top right, #111c36 0%, var(--bg) 45%);
+      background: var(--bg);
       color: var(--text);
       line-height: 1.55;
       padding: 1.75rem 1rem 4rem;
@@ -41,13 +41,8 @@
       padding-bottom: 1rem;
       border-bottom: 1px solid var(--border);
     }
-    .logo { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.6px; display: flex; align-items: center; gap: 0.5rem; }
+    .logo { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.6px; display: flex; align-items: center; gap: 0.15rem; color: var(--text); }
     .logo span { color: var(--accent); }
-    .logo-tag {
-      font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px;
-      background: rgba(59,130,246,0.14); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3);
-      padding: 0.25rem 0.65rem; border-radius: 999px;
-    }
 
     /* Cards & Controls */
     .card {
@@ -56,10 +51,12 @@
       border-radius: 14px;
       padding: 1.5rem;
       margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(35, 25, 20, 0.04);
     }
     .section-title {
       font-size: 1.05rem;
       font-weight: 700;
+      color: var(--text);
       margin-bottom: 0.3rem;
       display: flex;
       align-items: center;
@@ -70,26 +67,28 @@
     .section-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 1rem; }
     .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
     .tab-btn {
-      background: transparent; color: var(--muted); border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
       padding: 0.45rem 0.9rem; border-radius: 8px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
     }
-    .tab-btn.active { background: rgba(59,130,246,0.16); color: #bfdbfe; border-color: rgba(59,130,246,0.45); }
+    .tab-btn:hover { background: #f1e9dc; color: var(--text); }
+    .tab-btn.active { background: #fef3e7; color: var(--accent-hover); border-color: #e6b88a; }
 
     .input-row { display: flex; gap: 0.65rem; flex-wrap: wrap; }
     input[type="text"], select {
-      flex: 1; min-width: 220px; background: #090e1a; border: 1px solid var(--border);
+      flex: 1; min-width: 220px; background: var(--surface); border: 1px solid #d9cfc0;
       color: var(--text); padding: 0.72rem 0.95rem; border-radius: 9px; font-size: 0.92rem;
     }
-    input[type="text"]:focus, select:focus { outline: none; border-color: var(--accent); }
+    input[type="text"]::placeholder { color: #9c8f83; }
+    input[type="text"]:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.12); }
     button {
       background: var(--accent); color: #fff; border: none; padding: 0.72rem 1.2rem;
       border-radius: 9px; font-weight: 600; cursor: pointer; font-size: 0.88rem; transition: 0.15s;
     }
     button:hover { background: var(--accent-hover); }
-    button.secondary { background: var(--surface-2); color: #e2e8f0; border: 1px solid var(--border); }
-    button.secondary:hover { background: #1e293b; }
-    button.success { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
-    button.success:hover { background: rgba(16,185,129,0.26); }
+    button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    button.secondary:hover { background: #efe7d9; }
+    button.success { background: #e8f5ee; color: #166534; border: 1px solid #a7d7bc; }
+    button.success:hover { background: #d6eedf; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .sample-bar {
@@ -97,18 +96,18 @@
       display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;
     }
     .sample-chip {
-      background: #090e1a; border: 1px solid var(--border); color: #93c5fd;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--accent-hover);
       padding: 0.22rem 0.6rem; border-radius: 6px; cursor: pointer; font-family: monospace; font-size: 0.78rem;
     }
-    .sample-chip:hover { border-color: var(--accent); }
+    .sample-chip:hover { border-color: var(--accent); background: #fef3e7; }
 
     .banner {
       padding: 0.85rem 1rem; border-radius: 10px; margin-bottom: 1.25rem;
       font-size: 0.88rem; display: none;
     }
-    .banner.error { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; }
-    .banner.ok { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.4); color: #6ee7b7; }
-    .banner.warn { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4); color: #fcd34d; }
+    .banner.error { background: #fdecec; border: 1px solid #f5b8b8; color: #991b1b; }
+    .banner.ok { background: #e8f5ee; border: 1px solid #a7d7bc; color: #166534; }
+    .banner.warn { background: #fef3c7; border: 1px solid #f3cf7a; color: #92400e; }
 
     #proofView { display: none; }
 
@@ -118,24 +117,24 @@
     .pill-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.5rem; }
     .pill {
       font-size: 0.76rem; font-weight: 600; padding: 0.26rem 0.65rem; border-radius: 999px;
-      border: 1px solid var(--border); background: #090e1a; color: var(--muted);
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
     }
-    .pill.id { font-family: monospace; color: #60a5fa; border-color: rgba(59,130,246,0.35); }
-    .pill.green { background: rgba(16,185,129,0.14); color: #6ee7b7; border-color: rgba(16,185,129,0.4); }
-    .pill.amber { background: rgba(245,158,11,0.14); color: #fcd34d; border-color: rgba(245,158,11,0.4); }
-    .pill.red { background: rgba(239,68,68,0.14); color: #fca5a5; border-color: rgba(239,68,68,0.4); }
-    .pill.purple { background: rgba(168,85,247,0.14); color: #d8b4fe; border-color: rgba(168,85,247,0.4); }
+    .pill.id { font-family: monospace; color: var(--accent-hover); background: #fef3e7; border-color: #e6b88a; }
+    .pill.green { background: #e8f5ee; color: #166534; border-color: #a7d7bc; }
+    .pill.amber { background: #fef3c7; color: #92400e; border-color: #f3cf7a; }
+    .pill.red { background: #fdecec; color: #991b1b; border-color: #f5b8b8; }
+    .pill.purple { background: #f3ecfe; color: #6d28d9; border-color: #d6c2fa; }
 
     .score-ring-wrap {
       display: flex; align-items: center; gap: 1rem; margin: 1.1rem 0;
-      padding: 1rem; background: #090e1a; border: 1px solid var(--border); border-radius: 12px; flex-wrap: wrap;
+      padding: 1rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; flex-wrap: wrap;
     }
     .score-badge {
       min-width: 78px; height: 78px; border-radius: 50%; display: flex; flex-direction: column;
       align-items: center; justify-content: center; border: 3px solid var(--green);
-      background: rgba(16,185,129,0.08);
+      background: var(--surface);
     }
-    .score-num { font-size: 1.55rem; font-weight: 800; line-height: 1; }
+    .score-num { font-size: 1.55rem; font-weight: 800; line-height: 1; color: var(--text); }
     .score-den { font-size: 0.68rem; color: var(--muted); }
 
     /* Telemetry Grid */
@@ -144,35 +143,40 @@
       gap: 0.7rem; margin: 1rem 0;
     }
     .metric-box {
-      background: #090e1a; border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem 0.9rem;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem 0.9rem;
+      min-width: 0;
     }
     .metric-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
-    .metric-val { font-size: 1.08rem; font-weight: 700; margin-top: 0.18rem; }
+    .metric-val { font-size: 1.08rem; font-weight: 700; margin-top: 0.18rem; color: var(--text); overflow-wrap: anywhere; }
     .metric-sub { font-size: 0.74rem; color: var(--muted); margin-top: 0.15rem; }
 
     /* Language Bar */
-    .lang-bar { display: flex; height: 9px; border-radius: 999px; overflow: hidden; background: #1e293b; margin: 0.65rem 0; }
-    .lang-legend { display: flex; gap: 0.85rem; flex-wrap: wrap; font-size: 0.78rem; color: #cbd5e1; }
+    .lang-bar { display: flex; height: 9px; border-radius: 999px; overflow: hidden; background: #e9e2d5; margin: 0.65rem 0; }
+    .lang-legend { display: flex; gap: 0.85rem; flex-wrap: wrap; font-size: 0.78rem; color: var(--text); }
     .lang-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
 
     /* Rubric Grid */
     .rubric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; }
-    .rubric-card { background: #090e1a; border: 1px solid var(--border); border-radius: 10px; padding: 1rem; }
-    .rubric-head { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.45rem; }
-    .progress-track { height: 7px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-bottom: 0.55rem; }
+    .rubric-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; min-width: 0; }
+    .rubric-head { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.45rem; color: var(--text); }
+    .progress-track { height: 7px; background: #e9e2d5; border-radius: 999px; overflow: hidden; margin-bottom: 0.55rem; }
     .progress-fill { height: 100%; border-radius: 999px; }
     .rubric-text { font-size: 0.82rem; color: var(--muted); }
 
-    /* Skills Matrix */
-    .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.8rem; }
-    .skill-card { background: #090e1a; border: 1px solid var(--border); border-radius: 10px; padding: 0.95rem; }
-    .skill-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
-    .skill-name { font-weight: 700; font-size: 0.92rem; color: #e2e8f0; }
-    .skill-ev { font-size: 0.82rem; color: #cbd5e1; margin-bottom: 0.45rem; }
-    .file-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    /* Skills Matrix (Rectangular full-width boxes with clean wrapping) */
+    .skills-grid { display: grid; grid-template-columns: 1fr; gap: 0.8rem; }
+    .skill-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 1rem 1.15rem; min-width: 0; overflow: hidden;
+    }
+    .skill-top { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.4rem; flex-wrap: wrap; }
+    .skill-name { font-weight: 700; font-size: 0.94rem; color: var(--text); }
+    .skill-ev { font-size: 0.84rem; color: var(--muted); margin-bottom: 0.55rem; }
+    .file-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; min-width: 0; }
     .file-tag {
-      font-family: monospace; font-size: 0.72rem; background: var(--surface-2); color: #93c5fd;
-      padding: 0.16rem 0.45rem; border-radius: 5px; border: 1px solid var(--border);
+      font-family: monospace; font-size: 0.74rem; background: var(--surface); color: var(--accent-hover);
+      padding: 0.22rem 0.55rem; border-radius: 6px; border: 1px solid var(--border);
+      max-width: 100%; overflow-wrap: anywhere; word-break: break-word; white-space: normal;
     }
 
     /* Tables */
@@ -180,40 +184,40 @@
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
     th, td { text-align: left; padding: 0.72rem 0.65rem; border-bottom: 1px solid var(--border); vertical-align: top; }
     th { font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
-    .bar-bg { background: #1e293b; height: 6px; border-radius: 999px; width: 92px; overflow: hidden; margin-top: 4px; }
+    .bar-bg { background: #e9e2d5; height: 6px; border-radius: 999px; width: 92px; overflow: hidden; margin-top: 4px; }
     .bar-fill { background: var(--accent); height: 100%; }
 
     /* Evidence & Questions */
     .ev-item {
-      background: #090e1a; border: 1px solid var(--border); border-left: 3px solid var(--accent);
-      border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 0.65rem;
+      background: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--accent);
+      border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 0.65rem; min-width: 0;
     }
-    .ev-file { font-family: monospace; font-size: 0.78rem; color: #93c5fd; margin-bottom: 0.2rem; }
-    .ev-obs { font-size: 0.88rem; color: #f1f5f9; }
-    .ev-imp { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+    .ev-file { font-family: monospace; font-size: 0.78rem; color: var(--accent-hover); margin-bottom: 0.2rem; overflow-wrap: anywhere; }
+    .ev-obs { font-size: 0.88rem; color: var(--text); }
+    .ev-imp { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; overflow-wrap: anywhere; }
 
     .q-item {
-      background: #090e1a; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
       padding: 0.95rem 1rem; margin-bottom: 0.7rem;
     }
-    .q-text { font-weight: 600; font-size: 0.9rem; color: #f8fafc; margin-bottom: 0.35rem; }
-    .q-signal { font-size: 0.81rem; color: #86efac; }
+    .q-text { font-weight: 600; font-size: 0.9rem; color: var(--text); margin-bottom: 0.35rem; }
+    .q-signal { font-size: 0.81rem; color: #166534; }
 
     /* Diff Viewer */
     .diff-viewer {
-      background: #050810; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
       overflow-x: auto; max-height: 380px; overflow-y: auto;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.77rem; line-height: 1.45;
       margin-top: 0.75rem;
     }
     .diff-line { padding: 0.08rem 0.8rem; white-space: pre; }
-    .diff-add { background: rgba(16,185,129,0.14); color: #86efac; }
-    .diff-del { background: rgba(239,68,68,0.14); color: #fca5a5; }
-    .diff-hunk { background: rgba(59,130,246,0.15); color: #93c5fd; font-weight: 600; }
-    .diff-ctx { color: #94a3b8; }
+    .diff-add { background: #e6f6ec; color: #166534; }
+    .diff-del { background: #fdecec; color: #991b1b; }
+    .diff-hunk { background: #f3e8d8; color: #92400e; font-weight: 600; }
+    .diff-ctx { color: #5c5047; }
 
     .hash-box {
-      font-family: monospace; font-size: 0.74rem; color: var(--muted); background: #090e1a;
+      font-family: monospace; font-size: 0.74rem; color: var(--muted); background: var(--surface-2);
       border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 0.9rem;
       margin-top: 1rem; word-break: break-all; line-height: 1.65;
     }
@@ -223,7 +227,7 @@
       .no-print { display: none !important; }
       .card, .metric-box, .rubric-card, .skill-card, .ev-item, .q-item, .hash-box {
         background: #fff !important; color: #111 !important; border-color: #cbd5e1 !important;
-        break-inside: avoid;
+        box-shadow: none !important; break-inside: avoid;
       }
       .diff-viewer { max-height: none; color: #111; background: #f8fafc; }
     }
@@ -232,8 +236,7 @@
 <body>
   <div class="container">
     <header>
-      <div class="logo">git<span>-cred</span> <span class="logo-tag">Proof of Skill • v2</span></div>
-      <div style="font-size:0.8rem; color:var(--muted);">Commit-Level Attribution • Live Diff Fingerprinting • Reviewable AI Audit</div>
+      <div class="logo">git<span>-cred</span></div>
     </header>
 
     <div class="card no-print">
@@ -282,7 +285,7 @@
             </div>
             <h2 id="prTitle" style="font-size:1.35rem; margin-bottom:0.25rem;">Pull Request Title</h2>
             <div style="font-size:0.84rem; color:var(--muted);">
-              <a id="prLink" href="#" target="_blank" rel="noopener noreferrer" style="color:#93c5fd; text-decoration:none;">View PR on GitHub ↗</a>
+              <a id="prLink" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--accent); text-decoration:none; font-weight:600;">View PR on GitHub ↗</a>
               <span id="branchInfo" style="margin-left:0.75rem; font-family:monospace;"></span>
             </div>
           </div>
@@ -301,7 +304,7 @@
           </div>
           <div style="flex:1; min-width:240px;">
             <div style="font-size:0.76rem; text-transform:uppercase; color:var(--muted); font-weight:700;">Engineering Audit Summary</div>
-            <p id="aiSummary" style="font-size:0.93rem; color:#e2e8f0; margin-top:0.2rem;"></p>
+            <p id="aiSummary" style="font-size:0.93rem; color:var(--text); margin-top:0.2rem;"></p>
             <div id="engineTag" style="font-size:0.75rem; color:var(--muted); margin-top:0.35rem;"></div>
           </div>
         </div>
@@ -400,7 +403,7 @@
 
   <script>
     const API_URL = "https://uhnuaxa2doqfcn62b4aookph2y0sgriq.lambda-url.ap-south-1.on.aws/";
-    const LANG_COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#a855f7", "#ec4899", "#06b6d4"];
+    const LANG_COLORS = ["#b45309", "#15803d", "#d97706", "#6d28d9", "#be123c", "#0f766e"];
     let currentCredential = null;
 
     function escapeHtml(value) {
@@ -439,9 +442,9 @@
     }
 
     function scoreColor(score) {
-      if (score >= 80) return "#10b981";
-      if (score >= 60) return "#f59e0b";
-      return "#ef4444";
+      if (score >= 80) return "#15803d";
+      if (score >= 60) return "#b45309";
+      return "#b91c1c";
     }
 
     async function analyzePR() {
@@ -680,10 +683,10 @@
         <tr>
           <td>
             <strong>@${escapeHtml(c.username)}</strong>
-            ${Number(c.verified_commits) > 0 ? `<div style="font-size:0.72rem; color:#6ee7b7;">✓ ${escapeHtml(c.verified_commits)} signed</div>` : ""}
+            ${Number(c.verified_commits) > 0 ? `<div style="font-size:0.72rem; color:#15803d;">✓ ${escapeHtml(c.verified_commits)} signed</div>` : ""}
           </td>
           <td>${escapeHtml(c.commits)}</td>
-          <td><span style="color:#86efac;">+${escapeHtml(c.additions)}</span> <span style="color:#fca5a5;">-${escapeHtml(c.deletions)}</span></td>
+          <td><span style="color:#15803d;">+${escapeHtml(c.additions)}</span> <span style="color:#b91c1c;">-${escapeHtml(c.deletions)}</span></td>
           <td>${escapeHtml(c.test_lines || 0)}L</td>
           <td>
             <strong>${escapeHtml(c.share_pct)}%</strong>
@@ -710,9 +713,9 @@
       const secNotes = analysis.security_notes || [];
       const staticFindings = (cred.security_scan || {}).findings || [];
       const secHtml = [
-        ...secNotes.map(n => `<div class="ev-item" style="border-left-color:#10b981;"><div class="ev-obs">${escapeHtml(n)}</div></div>`),
+        ...secNotes.map(n => `<div class="ev-item" style="border-left-color:#15803d;"><div class="ev-obs">${escapeHtml(n)}</div></div>`),
         ...staticFindings.map(f => `
-          <div class="ev-item" style="border-left-color:${f.severity === 'HIGH' ? '#ef4444' : '#f59e0b'};">
+          <div class="ev-item" style="border-left-color:${f.severity === 'HIGH' ? '#b91c1c' : '#d97706'};">
             <div class="ev-file">[${escapeHtml(f.severity)}] ${escapeHtml(f.file)} : line ~${escapeHtml(f.line)}</div>
             <div class="ev-obs">${escapeHtml(f.rule)}</div>
             <div class="ev-imp" style="font-family:monospace;">${escapeHtml(f.snippet)}</div>
@@ -741,8 +744,8 @@
         mBadge.className = "pill green";
         mBadge.textContent = `✓ Verified by ${latest.mentor_name}`;
         document.getElementById("signoffList").innerHTML = signoffs.map(s => `
-          <div class="ev-item" style="border-left-color:#10b981;">
-            <div class="ev-obs"><strong>${escapeHtml(s.mentor_name)}</strong> (${escapeHtml(s.mentor_role)}) — <span style="color:#6ee7b7;">Approved</span></div>
+          <div class="ev-item" style="border-left-color:#15803d;">
+            <div class="ev-obs"><strong>${escapeHtml(s.mentor_name)}</strong> (${escapeHtml(s.mentor_role)}) — <span style="color:#15803d;">Approved</span></div>
             ${s.notes ? `<div class="ev-imp">Note: "${escapeHtml(s.notes)}"</div>` : ""}
             <div class="ev-imp" style="font-family:monospace;">Signed: ${escapeHtml(s.signed_at)} ${s.attestation_hash ? `• Seal: ${escapeHtml(s.attestation_hash)}` : ""}</div>
           </div>
