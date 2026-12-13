@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>git-cred — Cryptographic Proof of Engineering Skill</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f1626;
+      --surface-2: #151e32;
+      --border: #23304a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #111c36 0%, var(--bg) 45%);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 1.75rem 1rem 4rem;
+      min-height: 100vh;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.6px; display: flex; align-items: center; gap: 0.5rem; }
+    .logo span { color: var(--accent); }
+    .logo-tag {
+      font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px;
+      background: rgba(59,130,246,0.14); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3);
+      padding: 0.25rem 0.65rem; border-radius: 999px;
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .section-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 1rem; }
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    .tab-btn {
+      background: transparent; color: var(--muted); border: 1px solid var(--border);
+      padding: 0.45rem 0.9rem; border-radius: 8px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: rgba(59,130,246,0.16); color: #bfdbfe; border-color: rgba(59,130,246,0.45); }
+
+    .input-row { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+    input[type="text"], select {
+      flex: 1; min-width: 220px; background: #090e1a; border: 1px solid var(--border);
+      color: var(--text); padding: 0.72rem 0.95rem; border-radius: 9px; font-size: 0.92rem;
+    }
+    input[type="text"]:focus, select:focus { outline: none; border-color: var(--accent); }
+    button {
+      background: var(--accent); color: #fff; border: none; padding: 0.72rem 1.2rem;
+      border-radius: 9px; font-weight: 600; cursor: pointer; font-size: 0.88rem; transition: 0.15s;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: var(--surface-2); color: #e2e8f0; border: 1px solid var(--border); }
+    button.secondary:hover { background: #1e293b; }
+    button.success { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+    button.success:hover { background: rgba(16,185,129,0.26); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .sample-bar {
+      margin-top: 0.8rem; font-size: 0.82rem; color: var(--muted);
+      display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;
+    }
+    .sample-chip {
+      background: #090e1a; border: 1px solid var(--border); color: #93c5fd;
+      padding: 0.22rem 0.6rem; border-radius: 6px; cursor: pointer; font-family: monospace; font-size: 0.78rem;
+    }
+    .sample-chip:hover { border-color: var(--accent); }
+
+    .banner {
+      padding: 0.85rem 1rem; border-radius: 10px; margin-bottom: 1.25rem;
+      font-size: 0.88rem; display: none;
+    }
+    .banner.error { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; }
+    .banner.ok { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.4); color: #6ee7b7; }
+    .banner.warn { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4); color: #fcd34d; }
+
+    #proofView { display: none; }
+
+    /* Top Proof Hero */
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+    .action-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .pill-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.5rem; }
+    .pill {
+      font-size: 0.76rem; font-weight: 600; padding: 0.26rem 0.65rem; border-radius: 999px;
+      border: 1px solid var(--border); background: #090e1a; color: var(--muted);
+    }
+    .pill.id { font-family: monospace; color: #60a5fa; border-color: rgba(59,130,246,0.35); }
+    .pill.green { background: rgba(16,185,129,0.14); color: #6ee7b7; border-color: rgba(16,185,129,0.4); }
+    .pill.amber { background: rgba(245,158,11,0.14); color: #fcd34d; border-color: rgba(245,158,11,0.4); }
+    .pill.red { background: rgba(239,68,68,0.14); color: #fca5a5; border-color: rgba(239,68,68,0.4); }
+    .pill.purple { background: rgba(168,85,247,0.14); color: #d8b4fe; border-color: rgba(168,85,247,0.4); }
+
+    .score-ring-wrap {
+      display: flex; align-items: center; gap: 1rem; margin: 1.1rem 0;
+      padding: 1rem; background: #090e1a; border: 1px solid var(--border); border-radius: 12px; flex-wrap: wrap;
+    }
+    .score-badge {
+      min-width: 78px; height: 78px; border-radius: 50%; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; border: 3px solid var(--green);
+      background: rgba(16,185,129,0.08);
+    }
+    .score-num { font-size: 1.55rem; font-weight: 800; line-height: 1; }
+    .score-den { font-size: 0.68rem; color: var(--muted); }
+
+    /* Telemetry Grid */
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.7rem; margin: 1rem 0;
+    }
+    .metric-box {
+      background: #090e1a; border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem 0.9rem;
+    }
+    .metric-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+    .metric-val { font-size: 1.08rem; font-weight: 700; margin-top: 0.18rem; }
+    .metric-sub { font-size: 0.74rem; color: var(--muted); margin-top: 0.15rem; }
+
+    /* Language Bar */
+    .lang-bar { display: flex; height: 9px; border-radius: 999px; overflow: hidden; background: #1e293b; margin: 0.65rem 0; }
+    .lang-legend { display: flex; gap: 0.85rem; flex-wrap: wrap; font-size: 0.78rem; color: #cbd5e1; }
+    .lang-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
+
+    /* Rubric Grid */
+    .rubric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; }
+    .rubric-card { background: #090e1a; border: 1px solid var(--border); border-radius: 10px; padding: 1rem; }
+    .rubric-head { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.45rem; }
+    .progress-track { height: 7px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-bottom: 0.55rem; }
+    .progress-fill { height: 100%; border-radius: 999px; }
+    .rubric-text { font-size: 0.82rem; color: var(--muted); }
+
+    /* Skills Matrix */
+    .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.8rem; }
+    .skill-card { background: #090e1a; border: 1px solid var(--border); border-radius: 10px; padding: 0.95rem; }
+    .skill-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
+    .skill-name { font-weight: 700; font-size: 0.92rem; color: #e2e8f0; }
+    .skill-ev { font-size: 0.82rem; color: #cbd5e1; margin-bottom: 0.45rem; }
+    .file-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .file-tag {
+      font-family: monospace; font-size: 0.72rem; background: var(--surface-2); color: #93c5fd;
+      padding: 0.16rem 0.45rem; border-radius: 5px; border: 1px solid var(--border);
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 0.72rem 0.65rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
+    .bar-bg { background: #1e293b; height: 6px; border-radius: 999px; width: 92px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { background: var(--accent); height: 100%; }
+
+    /* Evidence & Questions */
+    .ev-item {
+      background: #090e1a; border: 1px solid var(--border); border-left: 3px solid var(--accent);
+      border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 0.65rem;
+    }
+    .ev-file { font-family: monospace; font-size: 0.78rem; color: #93c5fd; margin-bottom: 0.2rem; }
+    .ev-obs { font-size: 0.88rem; color: #f1f5f9; }
+    .ev-imp { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .q-item {
+      background: #090e1a; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.95rem 1rem; margin-bottom: 0.7rem;
+    }
+    .q-text { font-weight: 600; font-size: 0.9rem; color: #f8fafc; margin-bottom: 0.35rem; }
+    .q-signal { font-size: 0.81rem; color: #86efac; }
+
+    /* Diff Viewer */
+    .diff-viewer {
+      background: #050810; border: 1px solid var(--border); border-radius: 10px;
+      overflow-x: auto; max-height: 380px; overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.77rem; line-height: 1.45;
+      margin-top: 0.75rem;
+    }
+    .diff-line { padding: 0.08rem 0.8rem; white-space: pre; }
+    .diff-add { background: rgba(16,185,129,0.14); color: #86efac; }
+    .diff-del { background: rgba(239,68,68,0.14); color: #fca5a5; }
+    .diff-hunk { background: rgba(59,130,246,0.15); color: #93c5fd; font-weight: 600; }
+    .diff-ctx { color: #94a3b8; }
+
+    .hash-box {
+      font-family: monospace; font-size: 0.74rem; color: var(--muted); background: #090e1a;
+      border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 0.9rem;
+      margin-top: 1rem; word-break: break-all; line-height: 1.65;
+    }
+
+    @media print {
+      body { background: #fff; color: #111; padding: 0; }
+      .no-print { display: none !important; }
+      .card, .metric-box, .rubric-card, .skill-card, .ev-item, .q-item, .hash-box {
+        background: #fff !important; color: #111 !important; border-color: #cbd5e1 !important;
+        break-inside: avoid;
+      }
+      .diff-viewer { max-height: none; color: #111; background: #f8fafc; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">git<span>-cred</span> <span class="logo-tag">Proof of Skill • v2</span></div>
+      <div style="font-size:0.8rem; color:var(--muted);">Commit-Level Attribution • Live Diff Fingerprinting • Reviewable AI Audit</div>
+    </header>
+
+    <div class="card no-print">
+      <div class="tabs">
+        <button id="tabGenerate" class="tab-btn active" onclick="switchMode('generate')">Generate Proof from PR</button>
+        <button id="tabLookup" class="tab-btn" onclick="switchMode('lookup')">Inspect Saved Credential ID</button>
+      </div>
+
+      <div id="modeGenerate">
+        <h1 style="font-size:1.45rem; margin-bottom:0.3rem;">Verify Real Engineering Work from Any Public GitHub PR</h1>
+        <p class="section-sub">Extracts noise-filtered commit ownership, peer reviews, CI signals, static security checks, and interviewer verification questions backed by SHA-256 diff fingerprints.</p>
+        <div class="input-row">
+          <input type="text" id="prInput" placeholder="https://github.com/owner/repo/pull/123" />
+          <button id="analyzeBtn" onclick="analyzePR()">Analyze &amp; Issue Proof</button>
+        </div>
+        <div class="sample-bar">
+          <span>Quick Demo PRs:</span>
+          <span class="sample-chip" onclick="fillSample('https://github.com/aws/aws-cdk/pull/36538')">aws/aws-cdk#36538</span>
+          <span class="sample-chip" onclick="fillSample('https://github.com/fastapi/fastapi/pull/12961')">fastapi/fastapi#12961</span>
+          <span class="sample-chip" onclick="fillSample('https://github.com/octocat/Hello-World/pull/1')">octocat/Hello-World#1</span>
+        </div>
+      </div>
+
+      <div id="modeLookup" style="display:none;">
+        <h1 style="font-size:1.45rem; margin-bottom:0.3rem;">Load an Existing git-cred Record</h1>
+        <p class="section-sub">Enter a credential ID (e.g., <code>GC-1A2B3C4D</code>) to pull the immutable record from Amazon DynamoDB and verify it live against GitHub.</p>
+        <div class="input-row">
+          <input type="text" id="lookupInput" placeholder="GC-XXXXXXXX" />
+          <button id="lookupBtn" onclick="lookupCredential()">Load Credential</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="statusBanner" class="banner"></div>
+
+    <div id="proofView">
+      <!-- 1. Overview & Cryptographic Proof -->
+      <div class="card">
+        <div class="hero-top">
+          <div style="flex:1; min-width:260px;">
+            <div class="pill-row">
+              <span class="pill id" id="credId">GC-00000000</span>
+              <span class="pill" id="prStateBadge">OPEN</span>
+              <span class="pill amber" id="mentorBadge">Awaiting Mentor Sign-Off</span>
+              <span class="pill purple" id="tamperBadge">SHA-256 Sealed</span>
+            </div>
+            <h2 id="prTitle" style="font-size:1.35rem; margin-bottom:0.25rem;">Pull Request Title</h2>
+            <div style="font-size:0.84rem; color:var(--muted);">
+              <a id="prLink" href="#" target="_blank" rel="noopener noreferrer" style="color:#93c5fd; text-decoration:none;">View PR on GitHub ↗</a>
+              <span id="branchInfo" style="margin-left:0.75rem; font-family:monospace;"></span>
+            </div>
+          </div>
+          <div class="action-bar no-print">
+            <button class="success" id="verifyBtn" onclick="verifyLiveIntegrity()">Re-Verify vs GitHub</button>
+            <button class="secondary" onclick="copyShareLink()">Copy Share Link</button>
+            <button class="secondary" onclick="downloadJsonBundle()">Export JSON</button>
+            <button class="secondary" onclick="window.print()">Print Report</button>
+          </div>
+        </div>
+
+        <div class="score-ring-wrap">
+          <div class="score-badge" id="scoreRing">
+            <span class="score-num" id="overallScore">0</span>
+            <span class="score-den">/ 100</span>
+          </div>
+          <div style="flex:1; min-width:240px;">
+            <div style="font-size:0.76rem; text-transform:uppercase; color:var(--muted); font-weight:700;">Engineering Audit Summary</div>
+            <p id="aiSummary" style="font-size:0.93rem; color:#e2e8f0; margin-top:0.2rem;"></p>
+            <div id="engineTag" style="font-size:0.75rem; color:var(--muted); margin-top:0.35rem;"></div>
+          </div>
+        </div>
+
+        <div class="metrics-grid" id="metricsGrid"></div>
+
+        <div style="margin-top:0.85rem;">
+          <div style="font-size:0.76rem; text-transform:uppercase; color:var(--muted); font-weight:700;">Effective Language Breakdown (Lockfiles &amp; Generated Files Excluded)</div>
+          <div class="lang-bar" id="langBar"></div>
+          <div class="lang-legend" id="langLegend"></div>
+        </div>
+
+        <div class="hash-box" id="hashBox"></div>
+      </div>
+
+      <!-- 2. Engineering Rubric -->
+      <div class="card">
+        <div class="section-title">Engineering Evidence Rubric</div>
+        <p class="section-sub">Transparent breakdown across architecture, code quality, testing rigor, and security hygiene.</p>
+        <div class="rubric-grid" id="rubricGrid"></div>
+      </div>
+
+      <!-- 3. Verified Skills Matrix -->
+      <div class="card">
+        <div class="section-title">Verified Technical Skills (File-Anchored)</div>
+        <p class="section-sub">Every claimed skill is tied to specific files and code observations from this Pull Request.</p>
+        <div class="skills-grid" id="skillsGrid"></div>
+      </div>
+
+      <!-- 4. Commit-Level Contributor Attribution -->
+      <div class="card">
+        <div class="section-title">
+          <span>Commit-Level Contributor Attribution</span>
+          <span id="hygieneSummary" style="font-size:0.78rem; color:var(--muted); font-weight:500;"></span>
+        </div>
+        <p class="section-sub">Ownership share is computed from non-merge commits excluding lockfiles and build artifacts so individual contribution stays accurate.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Contributor</th>
+                <th>Commits</th>
+                <th>Effective Code Δ</th>
+                <th>Test Lines</th>
+                <th>Effective Share</th>
+                <th>Primary Files Owned</th>
+              </tr>
+            </thead>
+            <tbody id="contribTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5. Reviewable Engineering Evidence & Security Audit -->
+      <div class="card">
+        <div class="section-title">Reviewable Engineering Evidence &amp; Static Security Audit</div>
+        <p class="section-sub">Specific, verifiable code observations paired with automated line-level security scanning.</p>
+        <div id="evidenceContainer"></div>
+        <div style="margin-top:1rem;">
+          <div style="font-size:0.85rem; font-weight:700; margin-bottom:0.45rem;">Security &amp; Hygiene Observations</div>
+          <div id="securityContainer"></div>
+        </div>
+      </div>
+
+      <!-- 6. Interviewer Authorship Verification Questions -->
+      <div class="card">
+        <div class="section-title">Interviewer Authorship Verification Prompts</div>
+        <p class="section-sub">Targeted technical questions derived directly from this PR diff so a recruiter or mentor can confirm genuine authorship in 2 minutes.</p>
+        <div id="questionsContainer"></div>
+      </div>
+
+      <!-- 7. Mentor / Faculty Sign-Off -->
+      <div class="card">
+        <div class="section-title">Mentor / Faculty Cryptographic Sign-Off</div>
+        <p class="section-sub">Each sign-off binds the verifier's name, role, and timestamp to this PR's SHA-256 diff fingerprint.</p>
+        <div id="signoffList" style="margin-bottom:0.9rem;"></div>
+        <div class="input-row no-print">
+          <input type="text" id="mentorName" placeholder="Verifier Name (e.g., Prof. A. Sharma)" />
+          <input type="text" id="mentorRole" placeholder="Role (e.g., Faculty Advisor / Tech Lead)" />
+          <input type="text" id="mentorNotes" placeholder="Optional verification note (e.g., Reviewed live demo)" />
+          <button id="signoffBtn" onclick="submitSignoff()">Sign Off Proof</button>
+        </div>
+      </div>
+
+      <!-- 8. Interactive Per-File Diff Audit Viewer -->
+      <div class="card">
+        <div class="section-title">
+          <span>Interactive Diff Audit Inspector</span>
+          <select id="diffFileSelect" class="no-print" style="max-width:420px; flex:0 1 380px;" onchange="renderSelectedDiff()"></select>
+        </div>
+        <p class="section-sub" id="diffMetaSub">Inspect the exact code lines behind every skill and rubric score above.</p>
+        <div class="diff-viewer" id="diffViewer"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://uhnuaxa2doqfcn62b4aookph2y0sgriq.lambda-url.ap-south-1.on.aws/";
+    const LANG_COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#a855f7", "#ec4899", "#06b6d4"];
+    let currentCredential = null;
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showBanner(msg, type = "error") {
+      const el = document.getElementById("statusBanner");
+      if (!msg) {
+        el.style.display = "none";
+        el.textContent = "";
+        return;
+      }
+      el.className = `banner ${type}`;
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+
+    function switchMode(mode) {
+      const isGen = mode === "generate";
+      document.getElementById("modeGenerate").style.display = isGen ? "block" : "none";
+      document.getElementById("modeLookup").style.display = isGen ? "none" : "block";
+      document.getElementById("tabGenerate").classList.toggle("active", isGen);
+      document.getElementById("tabLookup").classList.toggle("active", !isGen);
+      showBanner("");
+    }
+
+    function fillSample(url) {
+      switchMode("generate");
+      document.getElementById("prInput").value = url;
+    }
+
+    function scoreColor(score) {
+      if (score >= 80) return "#10b981";
+      if (score >= 60) return "#f59e0b";
+      return "#ef4444";
+    }
+
+    async function analyzePR() {
+      const prUrl = document.getElementById("prInput").value.trim();
+      if (!prUrl) return showBanner("Enter a public GitHub Pull Request URL first.", "error");
+
+      showBanner("");
+      const btn = document.getElementById("analyzeBtn");
+      btn.disabled = true;
+      btn.textContent = "Auditing Commits & Diffs...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "analyze", pr_url: prUrl })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        renderCredential(data.credential);
+        window.location.hash = `id=${encodeURIComponent(data.credential["auth-id"])}`;
+        showBanner(`Credential ${data.credential["auth-id"]} generated and sealed in DynamoDB.`, "ok");
+      } catch (err) {
+        showBanner(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Analyze & Issue Proof";
+      }
+    }
+
+    async function lookupCredential(idOverride) {
+      const authId = (idOverride || document.getElementById("lookupInput").value).trim();
+      if (!authId) return showBanner("Enter a credential ID such as GC-1A2B3C4D.", "error");
+
+      showBanner("");
+      const btn = document.getElementById("lookupBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "Loading..."; }
+
+      try {
+        const res = await fetch(`${API_URL}?id=${encodeURIComponent(authId)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Credential not found.");
+        renderCredential(data.credential);
+        window.location.hash = `id=${encodeURIComponent(data.credential["auth-id"])}`;
+      } catch (err) {
+        showBanner(err.message, "error");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Load Credential"; }
+      }
+    }
+
+    async function verifyLiveIntegrity() {
+      if (!currentCredential) return;
+      const btn = document.getElementById("verifyBtn");
+      btn.disabled = true;
+      btn.textContent = "Checking Live GitHub...";
+      showBanner("");
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "verify", auth_id: currentCredential["auth-id"] })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Verification request failed.");
+
+        const v = data.verification;
+        const badge = document.getElementById("tamperBadge");
+        if (v.intact) {
+          badge.className = "pill green";
+          badge.textContent = "✓ Live Diff Match Verified";
+          showBanner(`Cryptographic Match Confirmed (${v.checked_at}): Live GitHub diff SHA-256 matches the sealed DynamoDB fingerprint.`, "ok");
+        } else {
+          badge.className = "pill red";
+          badge.textContent = "⚠ PR Modified Since Issuance";
+          showBanner(`Diff Hash Mismatch: The PR on GitHub has been updated since this credential was issued (Live: ${v.live_sha256.slice(0, 16)}…).`, "warn");
+        }
+      } catch (err) {
+        showBanner(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Re-Verify vs GitHub";
+      }
+    }
+
+    async function submitSignoff() {
+      if (!currentCredential) return;
+      const mentorName = document.getElementById("mentorName").value.trim();
+      const mentorRole = document.getElementById("mentorRole").value.trim() || "Technical Mentor";
+      const notes = document.getElementById("mentorNotes").value.trim();
+      if (!mentorName) return showBanner("Enter the verifier's name before signing off.", "error");
+
+      const btn = document.getElementById("signoffBtn");
+      btn.disabled = true;
+      btn.textContent = "Signing...";
+      showBanner("");
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "signoff",
+            auth_id: currentCredential["auth-id"],
+            mentor_name: mentorName,
+            mentor_role: mentorRole,
+            notes
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Sign-off failed.");
+        renderCredential(data.credential);
+        document.getElementById("mentorName").value = "";
+        document.getElementById("mentorNotes").value = "";
+        showBanner(`Mentor sign-off recorded by ${mentorName}.`, "ok");
+      } catch (err) {
+        showBanner(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign Off Proof";
+      }
+    }
+
+    function renderCredential(cred) {
+      currentCredential = cred;
+      document.getElementById("proofView").style.display = "block";
+
+      // Header pills & title
+      document.getElementById("credId").textContent = cred["auth-id"];
+      document.getElementById("prTitle").textContent = cred.pr_title || "Untitled Pull Request";
+      document.getElementById("prLink").href = cred.pr_url || "#";
+      document.getElementById("branchInfo").textContent =
+        cred.base_branch ? `${cred.head_branch} → ${cred.base_branch} (${(cred.head_sha || "").slice(0, 7)})` : "";
+
+      const stateEl = document.getElementById("prStateBadge");
+      if (cred.merged) {
+        stateEl.className = "pill purple";
+        stateEl.textContent = "MERGED";
+      } else {
+        stateEl.className = cred.pr_state === "open" ? "pill green" : "pill";
+        stateEl.textContent = (cred.pr_state || "UNKNOWN").toUpperCase();
+      }
+
+      // Score & Summary
+      const analysis = cred.analysis || {};
+      const overall = Number(analysis.overall_score ?? 0);
+      const sCol = scoreColor(overall);
+      document.getElementById("overallScore").textContent = overall;
+      document.getElementById("scoreRing").style.borderColor = sCol;
+      document.getElementById("aiSummary").textContent = analysis.summary || "";
+      document.getElementById("engineTag").textContent =
+        `Audit Engine: ${analysis.engine || "git-cred"} • Issued: ${cred.created_at || "-"}`;
+
+      // Telemetry Metrics Grid
+      const fm = cred.file_metrics || {};
+      const rev = cred.peer_reviews || {};
+      const ci = cred.ci_checks || {};
+      const sec = cred.security_scan || {};
+      const metrics = [
+        { label: "Repository", val: cred.repo || "-", sub: `PR #${cred.pr_number || "-"} by @${cred.pr_author || "-"}` },
+        { label: "Effective Code Δ", val: `${fm.effective_lines_changed ?? (cred.additions + cred.deletions)} lines`, sub: `+${cred.additions} / -${cred.deletions} raw (${fm.noise_lines_excluded || 0} noise excluded)` },
+        { label: "Files Audited", val: `${cred.changed_files || 0} files`, sub: `${(fm.category_counts || {}).production || 0} prod • ${(fm.category_counts || {}).test || 0} test • ${(fm.category_counts || {}).config_infra || 0} infra` },
+        { label: "Test Coverage Share", val: `${fm.test_ratio_pct ?? 0}%`, sub: `CI Checks: ${ci.status || "n/a"} (${ci.passed || 0}/${ci.total_checks || 0})` },
+        { label: "Peer Reviews", val: `${rev.approvals || 0} Approved`, sub: `${rev.total_reviews || 0} review event(s)` },
+        { label: "Static Security", val: `${(sec.findings || []).length} Flag(s)`, sub: `${(sec.error_handling_files || []).length} file(s) with error handling` }
+      ];
+      document.getElementById("metricsGrid").innerHTML = metrics.map(m => `
+        <div class="metric-box">
+          <div class="metric-label">${escapeHtml(m.label)}</div>
+          <div class="metric-val">${escapeHtml(m.val)}</div>
+          <div class="metric-sub">${escapeHtml(m.sub)}</div>
+        </div>
+      `).join("");
+
+      // Language bar
+      const langs = fm.languages || [];
+      document.getElementById("langBar").innerHTML = langs.map((l, idx) =>
+        `<div style="width:${Math.max(2, Number(l.pct) || 0)}%; background:${LANG_COLORS[idx % LANG_COLORS.length]};" title="${escapeHtml(l.language)}: ${escapeHtml(l.pct)}%"></div>`
+      ).join("");
+      document.getElementById("langLegend").innerHTML = langs.length
+        ? langs.map((l, idx) =>
+            `<span><span class="lang-dot" style="background:${LANG_COLORS[idx % LANG_COLORS.length]};"></span>${escapeHtml(l.language)} <strong>${escapeHtml(l.pct)}%</strong> (${escapeHtml(l.lines)}L)</span>`
+          ).join("")
+        : `<span>No source code lines detected outside excluded files.</span>`;
+
+      // Cryptographic hash box
+      document.getElementById("hashBox").innerHTML = `
+        <div><strong>SHA-256 Diff Fingerprint:</strong> ${escapeHtml(cred.diff_sha256 || "-")}</div>
+        <div><strong>Credential Record Seal:</strong> ${escapeHtml(cred.record_seal || "-")}</div>
+      `;
+
+      // Engineering Rubric
+      const rubric = analysis.rubric || {};
+      const rubricMeta = [
+        ["architecture", "Architecture & Scope"],
+        ["code_quality", "Code Quality & Hygiene"],
+        ["testing", "Testing & Verification"],
+        ["security", "Security & Edge Cases"]
+      ];
+      document.getElementById("rubricGrid").innerHTML = rubricMeta.map(([key, label]) => {
+        const item = rubric[key] || { score: 0, rationale: "Not evaluated." };
+        const col = scoreColor(Number(item.score));
+        return `
+          <div class="rubric-card">
+            <div class="rubric-head"><span>${escapeHtml(label)}</span><span style="color:${col};">${escapeHtml(item.score)}/100</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, Number(item.score) || 0)}%; background:${col};"></div></div>
+            <div class="rubric-text">${escapeHtml(item.rationale)}</div>
+          </div>
+        `;
+      }).join("");
+
+      // Skills Matrix
+      const skills = analysis.verified_skills || [];
+      document.getElementById("skillsGrid").innerHTML = skills.map(s => {
+        const obj = typeof s === "string" ? { skill: s, level: "Proficient", files: [], evidence: "" } : s;
+        const levelClass = obj.level === "Advanced" ? "pill purple" : (obj.level === "Proficient" ? "pill green" : "pill");
+        return `
+          <div class="skill-card">
+            <div class="skill-top">
+              <span class="skill-name">${escapeHtml(obj.skill)}</span>
+              <span class="${levelClass}">${escapeHtml(obj.level || "Proficient")}</span>
+            </div>
+            <div class="skill-ev">${escapeHtml(obj.evidence)}</div>
+            <div class="file-tags">${(obj.files || []).map(f => `<span class="file-tag">${escapeHtml(f)}</span>`).join("")}</div>
+          </div>
+        `;
+      }).join("");
+
+      // Contributors Table
+      const hygiene = cred.commit_hygiene || {};
+      document.getElementById("hygieneSummary").textContent =
+        `${hygiene.non_merge_commits || 0} non-merge commits • ${hygiene.verified_commits || 0} GPG verified • ${hygiene.conventional_pct || 0}% conventional`;
+
+      document.getElementById("contribTable").innerHTML = (cred.contributors || []).map(c => `
+        <tr>
+          <td>
+            <strong>@${escapeHtml(c.username)}</strong>
+            ${Number(c.verified_commits) > 0 ? `<div style="font-size:0.72rem; color:#6ee7b7;">✓ ${escapeHtml(c.verified_commits)} signed</div>` : ""}
+          </td>
+          <td>${escapeHtml(c.commits)}</td>
+          <td><span style="color:#86efac;">+${escapeHtml(c.additions)}</span> <span style="color:#fca5a5;">-${escapeHtml(c.deletions)}</span></td>
+          <td>${escapeHtml(c.test_lines || 0)}L</td>
+          <td>
+            <strong>${escapeHtml(c.share_pct)}%</strong>
+            <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, Number(c.share_pct) || 0)}%"></div></div>
+          </td>
+          <td><div class="file-tags">${(c.files || []).map(f => `<span class="file-tag">${escapeHtml(f)}</span>`).join("")}</div></td>
+        </tr>
+      `).join("");
+
+      // Reviewable Evidence
+      const evList = analysis.reviewable_evidence || [];
+      document.getElementById("evidenceContainer").innerHTML = evList.map(ev => {
+        const obj = typeof ev === "string" ? { file: "PR Diff", observation: ev, impact: "" } : ev;
+        return `
+          <div class="ev-item">
+            <div class="ev-file">${escapeHtml(obj.file)}</div>
+            <div class="ev-obs">${escapeHtml(obj.observation)}</div>
+            ${obj.impact ? `<div class="ev-imp">Signal: ${escapeHtml(obj.impact)}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      // Security Notes + Static Findings
+      const secNotes = analysis.security_notes || [];
+      const staticFindings = (cred.security_scan || {}).findings || [];
+      const secHtml = [
+        ...secNotes.map(n => `<div class="ev-item" style="border-left-color:#10b981;"><div class="ev-obs">${escapeHtml(n)}</div></div>`),
+        ...staticFindings.map(f => `
+          <div class="ev-item" style="border-left-color:${f.severity === 'HIGH' ? '#ef4444' : '#f59e0b'};">
+            <div class="ev-file">[${escapeHtml(f.severity)}] ${escapeHtml(f.file)} : line ~${escapeHtml(f.line)}</div>
+            <div class="ev-obs">${escapeHtml(f.rule)}</div>
+            <div class="ev-imp" style="font-family:monospace;">${escapeHtml(f.snippet)}</div>
+          </div>
+        `)
+      ].join("");
+      document.getElementById("securityContainer").innerHTML = secHtml || `<div style="color:var(--muted); font-size:0.85rem;">No security issues reported.</div>`;
+
+      // Verification Questions
+      const qs = analysis.verification_questions || [];
+      document.getElementById("questionsContainer").innerHTML = qs.map((q, i) => `
+        <div class="q-item">
+          <div class="q-text">Q${i + 1}. ${escapeHtml(q.question)}</div>
+          <div class="q-signal"><strong>Strong Author Signal:</strong> ${escapeHtml(q.expected_signal)}</div>
+        </div>
+      `).join("");
+
+      // Mentor Sign-Offs
+      const signoffs = (cred.mentor_signoffs && cred.mentor_signoffs.length)
+        ? cred.mentor_signoffs
+        : ((cred.mentor_signoff && cred.mentor_signoff.verified) ? [cred.mentor_signoff] : []);
+
+      const mBadge = document.getElementById("mentorBadge");
+      if (signoffs.length > 0) {
+        const latest = signoffs[signoffs.length - 1];
+        mBadge.className = "pill green";
+        mBadge.textContent = `✓ Verified by ${latest.mentor_name}`;
+        document.getElementById("signoffList").innerHTML = signoffs.map(s => `
+          <div class="ev-item" style="border-left-color:#10b981;">
+            <div class="ev-obs"><strong>${escapeHtml(s.mentor_name)}</strong> (${escapeHtml(s.mentor_role)}) — <span style="color:#6ee7b7;">Approved</span></div>
+            ${s.notes ? `<div class="ev-imp">Note: "${escapeHtml(s.notes)}"</div>` : ""}
+            <div class="ev-imp" style="font-family:monospace;">Signed: ${escapeHtml(s.signed_at)} ${s.attestation_hash ? `• Seal: ${escapeHtml(s.attestation_hash)}` : ""}</div>
+          </div>
+        `).join("");
+      } else {
+        mBadge.className = "pill amber";
+        mBadge.textContent = "Awaiting Mentor Sign-Off";
+        document.getElementById("signoffList").innerHTML = `<div style="color:var(--muted); font-size:0.84rem;">No mentor or faculty sign-offs recorded yet.</div>`;
+      }
+
+      // Per-File Diff Selector
+      const diffs = cred.file_diffs || [];
+      const select = document.getElementById("diffFileSelect");
+      if (diffs.length > 0) {
+        select.style.display = "block";
+        select.innerHTML = diffs.map((d, i) =>
+          `<option value="${i}">${escapeHtml(d.filename)} (+${escapeHtml(d.additions)}/-${escapeHtml(d.deletions)}) [${escapeHtml(d.category)}]</option>`
+        ).join("");
+        renderSelectedDiff();
+      } else {
+        select.style.display = "none";
+        document.getElementById("diffMetaSub").textContent = "No text patch preview available (binary or excluded files only).";
+        document.getElementById("diffViewer").innerHTML = `<div class="diff-line diff-ctx">No diff lines stored for this PR.</div>`;
+      }
+    }
+
+    function renderSelectedDiff() {
+      if (!currentCredential || !(currentCredential.file_diffs || []).length) return;
+      const idx = Number(document.getElementById("diffFileSelect").value) || 0;
+      const fileObj = currentCredential.file_diffs[idx];
+      if (!fileObj) return;
+
+      document.getElementById("diffMetaSub").textContent =
+        `${fileObj.filename} • ${fileObj.language} • ${fileObj.status.toUpperCase()} (+${fileObj.additions} / -${fileObj.deletions})${fileObj.truncated ? " • Truncated preview" : ""}`;
+
+      const lines = (fileObj.patch || "").split("\n");
+      document.getElementById("diffViewer").innerHTML = lines.map(line => {
+        let cls = "diff-ctx";
+        if (line.startsWith("@@")) cls = "diff-hunk";
+        else if (line.startsWith("+")) cls = "diff-add";
+        else if (line.startsWith("-")) cls = "diff-del";
+        return `<div class="diff-line ${cls}">${escapeHtml(line)}</div>`;
+      }).join("");
+    }
+
+    function copyShareLink() {
+      if (!currentCredential) return;
+      const url = `${window.location.origin}${window.location.pathname}#id=${encodeURIComponent(currentCredential["auth-id"])}`;
+      navigator.clipboard.writeText(url);
+      showBanner(`Shareable Proof URL copied: ${url}`, "ok");
+    }
+
+    function downloadJsonBundle() {
+      if (!currentCredential) return;
+      const blob = new Blob([JSON.stringify(currentCredential, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${currentCredential["auth-id"]}-proof.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const hash = window.location.hash || "";
+      if (hash.startsWith("#id=")) {
+        const id = decodeURIComponent(hash.slice(4)).trim();
+        if (id) lookupCredential(id);
+      }
+    });
+  </script>
+</body>
+</html>
